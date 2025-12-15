@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% load static widget_tweaks %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="card shadow-lg p-4">
+            <h2 class="card-title text-center mb-4">Design a New Learning Path</h2>
+            <p class="text-muted text-center mb-4">Create a structured course by combining existing resources from the library.</p>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+                
+                <!-- Main Course Details -->
+                <fieldset class="mb-5 p-4 border rounded">
+                    <legend class="float-none w-auto px-2 fs-5 text-primary">Course Information</legend>
+                    
+                    <!-- Title -->
+                    <div class="mb-3">
+                        <label for="{{ form.title.id_for_label }}" class="form-label">{{ form.title.label }}</label>
+                        {% render_field form.title class="form-control" %}
+                        {% for error in form.title.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                    </div>
+
+                    <!-- Summary -->
+                    <div class="mb-3">
+                        <label for="{{ form.summary.id_for_label }}" class="form-label">{{ form.summary.label }}</label>
+                        {% render_field form.summary class="form-control" %}
+                        {% for error in form.summary.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                    </div>
+                </fieldset>
+
+                <!-- Resource Selection and Ordering -->
+                <fieldset class="mb-5 p-4 border rounded">
+                    <legend class="float-none w-auto px-2 fs-5 text-primary">Select Resources (Required Order)</legend>
+                    
+                    <div class="alert alert-info small">
+                        Hold down **Ctrl (or Cmd)** to select multiple resources. The order in which you select them will determine the course structure.
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.resources.id_for_label }}" class="form-label">{{ form.resources.label }}</label>
+                        <!-- Render as a multiple select list to maintain order -->
+                        {% render_field form.resources class="form-control" size="10" multiple="multiple" %}
+                        {% for error in form.resources.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                    </div>
+                </fieldset>
+
+
+                <div class="d-grid gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        Publish Course 
+                        <i class="fas fa-rocket ms-2"></i>
+                    </button>
+                </div>
+            </form>
+            
+        </div>
+    </div>
+</div>
+{% endblock content %}

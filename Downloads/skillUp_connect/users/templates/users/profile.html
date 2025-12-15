@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ user.username|title }} Profile{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-lg p-5">
+            <div class="text-center">
+                {% if user.profile.profile_picture %}
+                    <img src="{{ user.profile.profile_picture.url }}" alt="Profile Picture" class="rounded-circle mb-4" style="width: 150px; height: 150px; object-fit: cover;">
+                {% else %}
+                    <i class="fas fa-user-circle fa-5x text-secondary mb-4"></i>
+                {% endif %}
+
+                <h2 class="card-title mb-0">{{ user.username|title }}</h2>
+                <p class="text-muted">{{ user.email }}</p>
+
+                <!-- Display User Role (Critical to SkillUp Connect Logic) -->
+                <span class="badge
+                    {% if user.profile.role == 'Instructor' %}bg-warning text-dark{% else %}bg-info{% endif %}
+                    fs-6 mb-4">
+                    Role: {{ user.profile.role }}
+                </span>
+            </div>
+
+            <hr>
+
+            <h5 class="mt-4 mb-3">About Me</h5>
+            <p>{{ user.profile.bio|default:"No bio provided yet. Update your profile!" }}</p>
+
+            <h5 class="mt-4 mb-3">My Stats</h5>
+            <ul class="list-group list-group-flush">
+
+                {% if is_instructor %}
+                    <!-- Instructor Metrics -->
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Resources Submitted
+                        <span class="badge bg-primary rounded-pill">{{ resources_submitted_count }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Courses Created
+                        <span class="badge bg-primary rounded-pill">{{ courses_created_count }}</span>
+                    </li>
+                {% else %}
+                    <!-- Student Metrics -->
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Learning Streak
+                        <!-- Display actual calculated streak -->
+                        <span class="badge bg-primary rounded-pill">{{ current_streak_days }} Days</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Resources Completed
+                        <!-- Updated enrollment_count now reflects resources completed -->
+                        <span class="badge bg-secondary rounded-pill">{{ enrollment_count }}</span>
+                    </li>
+                {% endif %}
+
+            </ul>
+
+            <div class="d-grid gap-2 mt-4">
+                <a href="{% url 'users:edit_profile' %}" class="btn btn-outline-primary">Edit Profile</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

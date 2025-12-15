@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8 text-center py-5">
+        <i class="fas fa-comments fa-5x text-secondary mb-4"></i>
+        <h1 class="display-5 fw-bold mb-3">Community Forum</h1>
+        <p class="lead text-muted">This feature is coming soon! Check back later to connect with other learners and experts in real-time.</p>
+        
+        <div class="mt-4">
+            <a href="{% url 'learning_hub:home' %}" class="btn btn-primary btn-lg">Back to Dashboard</a>
+        </div>
+    </div>
+</div>
+{% endblock content %}

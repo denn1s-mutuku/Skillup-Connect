@@ -1,0 +1,51 @@
+/* ----------------------------------------------------------------------
+Base Layout Styling (Moved from base.html inline block)
+---------------------------------------------------------------------- /
+body {
+background-color: #f8f9fa; / Light background */
+min-height: 100vh;
+display: flex;
+flex-direction: column;
+}
+
+main {
+flex-grow: 1;
+}
+
+.navbar-brand {
+font-weight: bold;
+color: #007bff !important; /* SkillUp Brand Color */
+}
+
+/* Ensure form fields are visually distinct and correctly styled /
+.card-title {
+color: #1a75ff; / A slightly darker blue for titles */
+font-weight: 700;
+}
+
+/* Form Styling Enhancements */
+.card form input[type="text"],
+.card form input[type="password"],
+.card form input[type="email"] {
+border-radius: 0.5rem;
+padding: 0.75rem 1rem;
+border: 1px solid #ced4da;
+width: 100%;
+}
+
+/* Style for the submit buttons */
+.btn-success, .btn-primary {
+border-radius: 0.5rem;
+transition: all 0.3s ease;
+}
+
+/* Focus styles for accessibility and visual feedback */
+.card form input:focus {
+border-color: #80bdff;
+box-shadow: 0 0 0 0.25rem rgba(0, 123, 255, 0.25);
+}
+
+/* Layout adjustment for the footer */
+.footer {
+border-top: 1px solid #e9ecef;
+}

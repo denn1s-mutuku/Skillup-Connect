@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row mb-4 align-items-center">
+    <div class="col-md-8">
+        <h1 class="display-5 fw-bold text-primary">{{ title }}</h1>
+        <p class="lead text-muted">A curated library of community and expert-submitted learning materials.</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <!-- FIX: Restrict resource submission button to Instructors -->
+        {% if user.is_authenticated and user.profile.role == 'Instructor' %}
+        <a href="{% url 'learning_hub:submit_resource' %}" class="btn btn-success">
+            <i class="fas fa-plus-circle me-2"></i> Submit New Resource
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row">
+    {% for resource in resources %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-body d-flex flex-column">
+                <h5 class="card-title text-truncate">{{ resource.title }}</h5>
+
+                <div class="mb-2">
+                    {% if resource.is_verified %}
+                        <span class="badge bg-success me-1"><i class="fas fa-check-circle"></i> Verified</span>
+                    {% else %}
+                        <span class="badge bg-warning text-dark me-1"><i class="fas fa-hourglass-half"></i> Pending Review</span>
+                    {% endif %}
+
+                    {% for tag in resource.tags|slice:":1" %}
+                        <span class="badge bg-secondary">{{ tag.value }}</span>
+                    {% endfor %}
+                </div>
+
+                <p class="card-text text-muted small flex-grow-1">{{ resource.description|truncatewords:20 }}</p>
+
+                <div class="mt-2">
+                    <p class="card-text small text-end">
+                        <i class="fas fa-user me-1"></i> Contributor: {{ resource.contributor.username|title }}
+                    </p>
+                </div>
+
+                <!-- FIX: Link to the new resource detail view -->
+                <a href="{% url 'learning_hub:resource_detail' pk=resource.pk %}" class="btn btn-sm btn-outline-primary mt-3">View Details & Rate</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-5">
+        <div class="alert alert-info">
+            <i class="fas fa-search me-2"></i> No resources found yet.
+            {% if user.is_authenticated and user.profile.role == 'Instructor' %}
+                Be the first to submit one!
+            {% else %}
+                Check back soon!
+            {% endif %}
+        </div>
+        {% if user.is_authenticated and user.profile.role == 'Instructor' %}
+            <a href="{% url 'learning_hub:submit_resource' %}" class="btn btn-primary">Submit Resource Now</a>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+
+{% endblock content %}

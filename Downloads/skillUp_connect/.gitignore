@@ -1,0 +1,23 @@
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual environments
+venv/
+.venv/
+
+# Operating System files
+.DS_Store
+Thumbs.db
+
+# Django specific files
+db.sqlite3
+/media
+
+# IDE files
+.vscode/
+.idea/
+
+# Django debug information
+*.log
+local_settings.py

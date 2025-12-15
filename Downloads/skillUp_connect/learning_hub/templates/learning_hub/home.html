@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12 mb-5">
+        <h1 class="display-4 fw-bold text-center text-primary">
+            Welcome to SkillUp Connect
+        </h1>
+        <p class="lead text-center text-muted">Your Dashboard for certified learning and skill mastery.</p>
+    </div>
+</div>
+
+{% if user.is_authenticated %}
+<div class="row mb-5">
+    <!-- User Stats Summary (From users/profile.html logic) -->
+    <div class="col-md-4">
+        <div class="card text-center shadow-lg border-primary h-100">
+            <div class="card-body">
+                <i class="fas fa-user-graduate fa-3x text-primary mb-3"></i>
+                <h5 class="card-title">Your Role</h5>
+                <span class="badge
+                    {% if user.profile.role == 'Instructor' %}bg-warning text-dark{% else %}bg-info{% endif %}
+                    fs-5">
+                    Role: {{ user.profile.role }}
+                </span>
+                <p class="card-text mt-3">
+                    <a href="{% url 'users:profile' %}" class="btn btn-sm btn-outline-primary">View Full Profile</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Action / Submission Access -->
+    <div class="col-md-4">
+        <div class="card text-center shadow-lg h-100">
+            <div class="card-body">
+                <i class="fas fa-search-plus fa-3x text-secondary mb-3"></i>
+                <h5 class="card-title">Explore & Learn</h5>
+                <p class="card-text text-muted">Start your learning journey now by exploring the course and resource library.</p>
+                <div class="d-grid gap-2">
+                    <a href="{% url 'learning_hub:course_list' %}" class="btn btn-sm btn-info text-light">
+                        <i class="fas fa-layer-group me-2"></i> Browse Courses
+                    </a>
+                    <a href="{% url 'learning_hub:resource_list' %}" class="btn btn-sm btn-primary">
+                        <i class="fas fa-book-open me-2"></i> Browse Resources
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Instructor Submission & Course Creation -->
+    <div class="col-md-4">
+        <div class="card text-center shadow-lg h-100
+            {% if user.profile.role == 'Instructor' %}border-warning{% else %}border-secondary{% endif %}">
+            <div class="card-body">
+                <i class="fas fa-upload fa-3x
+                    {% if user.profile.role == 'Instructor' %}text-warning{% else %}text-secondary{% endif %}
+                    mb-3"></i>
+                <h5 class="card-title">Course Management</h5>
+                {% if user.profile.role == 'Instructor' %}
+                    <p class="card-text text-muted mb-3">Curate resources into a structured learning path.</p>
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'learning_hub:course_create' %}" class="btn btn-sm btn-info text-light">
+                            <i class="fas fa-plus me-1"></i> Create New Course
+                        </a>
+                        <a href="{% url 'learning_hub:submit_resource' %}" class="btn btn-sm btn-warning text-dark">
+                            <i class="fas fa-edit me-1"></i> Submit New Resource
+                        </a>
+                    </div>
+                {% else %}
+                    <p class="card-text text-muted">Submission and course creation require the Instructor role.</p>
+                    <button class="btn btn-lg btn-secondary disabled">Instructor Role Required</button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- NEW SECTION: ENROLLED COURSES / LATEST COURSES (Student Dashboard Content) -->
+{% if user.is_authenticated and user.profile.role == 'Student' %}
+<div class="row mt-5">
+    <div class="col-12">
+        <h2 class="h3 border-bottom pb-2 mb-4">
+            {% if enrolled_courses %}
+                Your Enrolled Courses
+            {% else %}
+                Latest Courses (Ready to Enroll)
+            {% endif %}
+        </h2>
+        <div class="row">
+            {% for course in enrolled_courses %}
+            <div class="col-md-4 mb-3">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5 class="card-title text-info">
+                            <i class="fas fa-graduation-cap me-2"></i> {{ course.title }}
+                        </h6>
+                        <p class="card-text text-muted small">{{ course.summary|truncatewords:15 }}</p>
+                        <a href="{% url 'learning_hub:course_detail' pk=course.pk %}" class="btn btn-sm btn-outline-info">
+                            {% if enrolled_courses %}Continue Learning{% else %}View & Enroll{% endif %}
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="alert alert-info">You are not currently enrolled in any courses. Browse the <a href="{% url 'learning_hub:course_list' %}">Courses Library</a> to get started!</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+<!-- END NEW SECTION -->
+
+
+<!-- Latest Verified Resources Section (Original) -->
+<div class="row mt-5">
+    <div class="col-12">
+        <h2 class="h3 border-bottom pb-2 mb-4">Latest Verified Resources</h2>
+        <div class="row">
+            {% for resource in latest_verified_resources %}
+            <div class="col-md-6 mb-3">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5 class="card-title text-success">
+                            <i class="fas fa-check-circle me-2"></i> {{ resource.title }}
+                        </h5>
+                        <p class="card-text text-muted small">{{ resource.description|truncatewords:15 }}</p>
+                        <a href="{% url 'learning_hub:resource_detail' pk=resource.pk %}" class="btn btn-sm btn-outline-success">View Details</a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="alert alert-info">No verified resources available yet.</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% if user.is_authenticated and user.profile.role == 'Instructor' and user_resources %}
+<!-- User's Submissions (Instructor Only) -->
+<div class="row mt-5">
+    <div class="col-12">
+        <h2 class="h3 border-bottom pb-2 mb-4">Your Recent Submissions</h2>
+        <div class="row">
+            {% for resource in user_resources %}
+            <div class="col-md-4 mb-3">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5 class="card-title text-info">
+                            <i class="fas fa-upload me-2"></i> {{ resource.title }}
+                        </h5>
+                        <p class="card-text text-muted small">
+                            Status:
+                            {% if resource.is_verified %}
+                                <span class="badge bg-success">Verified</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">Pending</span>
+                            {% endif %}
+                        </p>
+                        <a href="{% url 'learning_hub:resource_detail' pk=resource.pk %}" class="btn btn-sm btn-outline-info">Manage</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endif %}
+{% endblock content %}

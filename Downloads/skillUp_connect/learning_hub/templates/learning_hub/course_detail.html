@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card shadow-lg p-5">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="display-4 fw-bold text-info">{{ course.title }}</h1>
+                <p class="h5 text-muted">
+                    <i class="fas fa-user-tie me-2"></i> Instructor: {{ course.instructor.username|title }}
+                </p>
+            </div>
+            
+            <p class="lead mb-4">{{ course.summary }}</p>
+            
+            <!-- Enrollment Action -->
+            <div class="p-3 mb-4 rounded 
+                {% if is_enrolled %} bg-success text-white {% else %} bg-light border border-info {% endif %}">
+                {% if user.is_authenticated %}
+                    {% if is_enrolled %}
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fs-5"><i class="fas fa-check-circle me-2"></i> You are currently enrolled in this course.</span>
+                            <!-- FUTURE: Show progress bar here -->
+                        </div>
+                    {% elif is_student %} <!-- FIX: Only students see the Enroll button if not enrolled -->
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fs-5 text-info"><i class="fas fa-rocket me-2"></i> Start your structured learning path now!</span>
+                            <form method="post" action="{% url 'learning_hub:course_enroll' pk=course.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-info btn-lg">
+                                    Enroll Now <i class="fas fa-arrow-right ms-2"></i>
+                                </button>
+                            </form>
+                        </div>
+                    {% else %}
+                        <!-- FIX: Message for Instructors/Admins -->
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fs-5 text-warning"><i class="fas fa-tools me-2"></i> This course is managed by you or enrollment is restricted to Students.</span>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <p class="fs-5 mb-0 text-info">Login to enroll and track your progress!</p>
+                {% endif %}
+            </div>
+
+            <!-- Course Resources List -->
+            <h3 class="mt-4 border-bottom pb-2 mb-4">Course Content ({{ ordered_resources|length }} Steps)</h3>
+
+            <div class="list-group">
+            {% for resource in ordered_resources %}
+                <div class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="badge bg-secondary me-3">{{ forloop.counter }}</span>
+                        <a href="{% url 'learning_hub:resource_detail' pk=resource.pk %}" class="fs-5 text-dark text-decoration-none">
+                            {{ resource.title }}
+                        </a>
+                        <p class="small text-muted mb-0 ms-4">{{ resource.description|truncatewords:10 }}</p>
+                    </div>
+
+                    {% if is_enrolled and user.is_authenticated %}
+                        <!-- FUTURE: Check completion status here -->
+                        <span class="badge bg-secondary">Track Progress</span>
+                    {% else %}
+                         <span class="badge bg-light text-secondary">Resource Link</span>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <!-- FIX: This message is now based on the ordered_resources length -->
+                <div class="list-group-item">No resources have been added to this course yet. Please edit the course content.</div>
+            {% endfor %}
+            </div>
+
+            <div class="mt-5 text-center">
+                <a href="{% url 'learning_hub:course_list' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-2"></i> Back to All Courses
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load static widget_tweaks %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-lg p-4">
+            <h2 class="card-title text-center mb-4">Update Your Skill Profile</h2>
+            <p class="text-muted text-center mb-4">You can update your username, email, bio, and profile picture here.</p>
+
+            <form method="post" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+                
+                <!-- Section 1: User Credentials (Username/Email) -->
+                <fieldset class="mb-5 p-4 border rounded">
+                    <legend class="float-none w-auto px-2 fs-5 text-primary">Account Details</legend>
+                    
+                    {% for field in user_form %}
+                        <div class="mb-3">
+                            <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                            {% render_field field class="form-control" %}
+                            {% for error in field.errors %}
+                                <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                </fieldset>
+
+                <!-- Section 2: Profile Details (Bio/Picture) -->
+                <fieldset class="mb-5 p-4 border rounded">
+                    <legend class="float-none w-auto px-2 fs-5 text-primary">Personal Profile</legend>
+                    
+                    {% for field in profile_form %}
+                        <div class="mb-3">
+                            <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                            {% if field.field.widget.input_type == 'file' %}
+                                {% render_field field class="form-control" %}
+                                {% if field.value %}
+                                    <small class="form-text text-muted">Current File: {{ field.value }}</small>
+                                {% endif %}
+                            {% else %}
+                                {% render_field field class="form-control" %}
+                            {% endif %}
+                            
+                            {% for error in field.errors %}
+                                <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                </fieldset>
+
+                <div class="d-grid gap-2 mt-4">
+                    <button type="submit" class="btn btn-success btn-lg">
+                        Save Changes
+                        <i class="fas fa-save ms-2"></i>
+                    </button>
+                </div>
+            </form>
+            
+            <div class="text-center mt-4">
+                <a href="{% url 'users:profile' %}" class="text-muted">Cancel and return to Profile</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

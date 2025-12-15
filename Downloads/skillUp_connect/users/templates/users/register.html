@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load static widget_tweaks %}
+
+{% block title %}Register - SkillUp Connect{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-lg p-4">
+            <h2 class="card-title text-center mb-4">Create Your Account</h2>
+            <p class="text-center text-muted mb-4">Join to start your self-directed learning journey.</p>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+
+                {% for field in form %}
+                    <div class="mb-3">
+                        <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+
+                        <!-- Apply form-control class using widget_tweaks -->
+                        {% render_field field class="form-control" %}
+
+                        <!-- Display Errors Clearly -->
+                        {% if field.errors %}
+                            {% for error in field.errors %}
+                                <div class="alert alert-danger p-2 mt-1 small">{{ error }}</div>
+                            {% endfor %}
+                        {% endif %}
+
+                        <!-- Hide default password help text (requirements list) for a cleaner UI -->
+                        {% if field.name != 'password1' and field.name != 'password2' and field.help_text %}
+                            <div class="form-text">{{ field.help_text }}</div>
+                        {% endif %}
+
+                        <!-- Custom requirement hint for password fields -->
+                        {% if field.name == 'password1' %}
+                            <div class="form-text">
+                                Passwords must meet basic security requirements (minimum length, complexity).
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+
+                <div class="d-grid gap-2 mt-4">
+                    <button type="submit" class="btn btn-success btn-lg">
+                        Register 
+                        <i class="fas fa-arrow-right ms-2"></i>
+                    </button>
+                </div>
+            </form>
+            
+            <div class="text-center mt-4">
+                <p class="text-muted">Already have an account? <a href="{% url 'users:login' %}">Log in here</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

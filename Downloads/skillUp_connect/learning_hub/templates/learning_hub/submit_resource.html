@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load static widget_tweaks %} <!-- CRITICAL FIX: Added widget_tweaks load tag -->
+
+{% block title %}{{ title }{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-lg p-4">
+            <h2 class="card-title text-center mb-4">Submit a New Learning Resource</h2>
+            <p class="text-muted text-center mb-4">Share high-quality articles, videos, or courses with the community.</p>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+
+                <!-- Main Resource Fields -->
+                <fieldset class="mb-5 p-4 border rounded">
+                    <legend class="float-none w-auto px-2 fs-5 text-primary">Core Details</legend>
+
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                            <!-- Applying Bootstrap form-control class using widget_tweaks filter -->
+                            {% render_field field class="form-control" %}
+                            {% for error in field.errors %}
+                                <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                            {% if field.help_text %}
+                                <div class="form-text">{{ field.help_text|safe }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </fieldset>
+
+                <!-- Tag Formset (Embedded Resources) -->
+                <fieldset class="mb-5 p-4 border rounded">
+                    <legend class="float-none w-auto px-2 fs-5 text-primary">Resource Tags (Skill, Difficulty, Type)</legend>
+
+                    {{ tag_formset.management_form }}
+
+                    {% for tag_form in tag_formset %}
+                        <div class="row mb-3 align-items-end tag-form-row">
+                            <div class="col-5">
+                                <label for="{{ tag_form.name.id_for_label }}" class="form-label">Tag Name (e.g., Skill)</label>
+                                {% render_field tag_form.name class="form-control" %}
+                            </div>
+                            <div class="col-5">
+                                <label for="{{ tag_form.value.id_for_label }}" class="form-label">Tag Value (e.g., Python)</label>
+                                {% render_field tag_form.value class="form-control" %}
+                            </div>
+                            <div class="col-2 text-center">
+                                {% if tag_form.DELETE %}
+                                    <div class="form-check">
+                                        {{ tag_form.DELETE }}
+                                        <label class="form-check-label text-danger" for="{{ tag_form.DELETE.id_for_label }}">Delete</label>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+
+                    <small class="form-text text-muted">Use tags like Skill: Web Design, Difficulty: Intermediate, Type: Video.</small>
+                </fieldset>
+
+                <div class="d-grid gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        Submit Resource
+                        <i class="fas fa-upload ms-2"></i>
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+{% endblock content %}
